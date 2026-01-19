@@ -9,9 +9,10 @@ interface StockModalProps {
   reagent: Reagent
   onClose: () => void
   onSuccess: () => void
+  userPermissions: string[]
 }
 
-export default function StockModal({ reagent, onClose, onSuccess }: StockModalProps) {
+export default function StockModal({ reagent, onClose, onSuccess, userPermissions }: StockModalProps) {
   const [loading, setLoading] = useState(false)
   const [transactionType, setTransactionType] = useState<'in' | 'out'>('out')
   const [amount, setAmount] = useState('')
@@ -51,8 +52,8 @@ export default function StockModal({ reagent, onClose, onSuccess }: StockModalPr
       // Get current user
       const { data: { user } } = await supabase.auth.getUser()
       
-      // Check if user is admin
-      if (!isAdmin(user?.email)) {
+      // Check permission
+      if (!(isAdmin(user?.email) || userPermissions.includes('manage_stock'))) {
         alert('Anda tidak memiliki izin untuk mengelola stok.')
         setLoading(false)
         return

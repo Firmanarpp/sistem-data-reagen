@@ -74,6 +74,28 @@ export function cn(...classes: (string | boolean | undefined)[]): string {
 }
 
 export function isAdmin(email: string | null | undefined): boolean {
-  const adminEmails = ['gmpsmg@gmail.com', 'projectfarmasi26@gmail.com']
-  return adminEmails.includes(email || '')
+  // Admin utama tetap hardcoded untuk keamanan
+  const superAdminEmails = ['gmpsmg@gmail.com', 'projectfarmasi26@gmail.com']
+  return superAdminEmails.includes(email || '')
+}
+
+export function hasPermission(permissions: string[] | null | undefined, requiredPermission: string): boolean {
+  return permissions?.includes(requiredPermission) || false
+}
+
+export type Permission = 
+  | 'add_reagent'
+  | 'edit_reagent'
+  | 'delete_reagent'
+  | 'manage_stock'
+  | 'view_history'
+  | 'view_dashboard'
+
+export const PERMISSION_LABELS: Record<Permission, string> = {
+  'add_reagent': 'Tambah Reagen',
+  'edit_reagent': 'Edit Reagen',
+  'delete_reagent': 'Hapus Reagen',
+  'manage_stock': 'Kelola Stok',
+  'view_history': 'Lihat Riwayat',
+  'view_dashboard': 'Lihat Dashboard',
 }

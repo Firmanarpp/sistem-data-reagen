@@ -92,7 +92,20 @@ export default function Navbar({ userEmail, onLogout, onAddReagent }: NavbarProp
             <History className="h-4 w-4" />
             <span>Riwayat</span>
           </Link>
-          {isAdminUser && onAddReagent && (
+          {isAdminUser && (
+            <Link
+              href="/admin"
+              className={`px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium ${
+                isActive('/admin')
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+              }`}
+            >
+              <Settings className="h-4 w-4" />
+              <span>Admin</span>
+            </Link>
+          )}
+          {onAddReagent && (
             <button
               onClick={onAddReagent}
               className="ml-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium shadow-sm"
@@ -149,7 +162,21 @@ export default function Navbar({ userEmail, onLogout, onAddReagent }: NavbarProp
                 <History className="h-5 w-5" />
                 <span>Riwayat</span>
               </Link>
-              {isAdminUser && onAddReagent && (
+              {isAdminUser && (
+                <Link
+                  href="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`px-3 py-2.5 rounded-lg flex items-center gap-3 transition-colors font-medium ${
+                    isActive('/admin')
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                  }`}
+                >
+                  <Settings className="h-5 w-5" />
+                  <span>Admin</span>
+                </Link>
+              )}
+              {onAddReagent && (
                 <button
                   onClick={() => {
                     onAddReagent()

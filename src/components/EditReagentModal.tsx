@@ -9,9 +9,10 @@ interface EditReagentModalProps {
   reagent: Reagent
   onClose: () => void
   onSuccess: () => void
+  userPermissions: string[]
 }
 
-export default function EditReagentModal({ reagent, onClose, onSuccess }: EditReagentModalProps) {
+export default function EditReagentModal({ reagent, onClose, onSuccess, userPermissions }: EditReagentModalProps) {
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
     name: reagent.name,
@@ -30,10 +31,11 @@ export default function EditReagentModal({ reagent, onClose, onSuccess }: EditRe
     setLoading(true)
 
     try {
-      // Check if user is admin
+      // Check permission
       const { data: { user } } = await supabase.auth.getUser()
-      if (!isAdmin(user?.email)) {
+      if (!(isAdmin(user?.email) || userPermissions.includes('edit_reagent'))) {
         alert('Anda tidak memiliki izin untuk mengedit reagen.')
+        setLoading(false)
         return
       }
 

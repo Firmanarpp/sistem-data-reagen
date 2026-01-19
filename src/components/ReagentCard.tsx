@@ -11,20 +11,23 @@ interface ReagentCardProps {
   reagent: Reagent
   onUpdate: () => void
   userEmail: string
+  userPermissions: string[]
 }
 
-export default function ReagentCard({ reagent, onUpdate, userEmail }: ReagentCardProps) {
+export default function ReagentCard({ reagent, onUpdate, userEmail, userPermissions }: ReagentCardProps) {
   const [showStockModal, setShowStockModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
-  const isUserAdmin = isAdmin(userEmail)
+  const canEdit = isAdmin(userEmail) || userPermissions.includes('edit_reagent')
+  const canDelete = isAdmin(userEmail) || userPermissions.includes('delete_reagent')
+  const canManageStock = isAdmin(userEmail) || userPermissions.includes('manage_stock')
 
   async function handleDelete() {
     if (!confirm(`Apakah Anda yakin ingin menghapus reagen "${reagent.name}"?`)) return
     
-    // Check if user is admin
+    // Check permission
     const { data: { user } } = await supabase.auth.getUser()
-    if (!isAdmin(user?.email)) {
+    if (!(isAdmin(user?.email) || userPermissions.includes('delete_reagent'))) {
       alert('Anda tidak memiliki izin untuk menghapus reagen.')
       return
     }
@@ -70,24 +73,24 @@ export default function ReagentCard({ reagent, onUpdate, userEmail }: ReagentCar
             <h3 className="text-lg font-semibold text-gray-900">{reagent.name}</h3>
           </div>
           <div className="flex items-center gap-2">
-            {isUserAdmin && (
-              <>
-                <button
-                  onClick={() => setShowEditModal(true)}
-                  className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                  title="Edit reagen"
-                >
-                  <Edit className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={handleDelete}
-                  disabled={isDeleting}
-                  className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                  title="Hapus reagen"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </>
+            {canEdit && (
+              <button
+                onClick={() => setShowEditModal(true)}
+                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                title="Edit reagen"
+              >
+                <Edit className="h-4 w-4" />
+              </button>
+            )}
+            {canDelete && (
+              <button
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+                title="Hapus reagen"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
             )}
             {expiryStatus !== 'none' && expiryStatus !== 'valid' && (
               <span className={cn(
@@ -166,7 +169,7 @@ export default function ReagentCard({ reagent, onUpdate, userEmail }: ReagentCar
           )}
         </div>
 
-        {isUserAdmin && (
+        {canManageStock && (
           <button
             onClick={() => setShowStockModal(true)}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2"
@@ -185,6 +188,7 @@ export default function ReagentCard({ reagent, onUpdate, userEmail }: ReagentCar
             onUpdate()
             setShowStockModal(false)
           }}
+          userPermissions={userPermissions}
         />
       )}
 
@@ -196,6 +200,7 @@ export default function ReagentCard({ reagent, onUpdate, userEmail }: ReagentCar
             onUpdate()
             setShowEditModal(false)
           }}
+          userPermissions={userPermissions}
         />
       )}
     </>

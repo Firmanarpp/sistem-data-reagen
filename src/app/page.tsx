@@ -8,7 +8,7 @@ import StatsCard from '@/components/StatsCard'
 import FilterBar from '@/components/FilterBar'
 import AddReagentModal from '@/components/AddReagentModal'
 import Navbar from '@/components/Navbar'
-import { getExpiryStatus, getStockLevel, isAdmin } from '@/lib/utils'
+import { getExpiryStatus, getStockLevel, isAdmin, hasPermission } from '@/lib/utils'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
@@ -22,6 +22,7 @@ export default function DashboardPage() {
   const [stockFilter, setStockFilter] = useState('')
   const [showAddModal, setShowAddModal] = useState(false)
   const [userEmail, setUserEmail] = useState('')
+  const [userPermissions, setUserPermissions] = useState<string[]>([])
   const [sortBy, setSortBy] = useState<'name' | 'usage'>('usage')
 
   useEffect(() => {
@@ -32,6 +33,15 @@ export default function DashboardPage() {
   async function loadUser() {
     const { data: { user } } = await supabase.auth.getUser()
     setUserEmail(user?.email || '')
+    if (user?.email) {
+      // Ambil profile user untuk permissions
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('permissions')
+        .eq('email', user.email)
+        .single()
+      setUserPermissions(profile?.permissions || [])
+    }
   }
 
   async function handleLogout() {
@@ -98,7 +108,7 @@ export default function DashboardPage() {
       <Navbar 
         userEmail={userEmail}
         onLogout={handleLogout}
-        onAddReagent={() => setShowAddModal(true)}
+        onAddReagent={hasPermission(userPermissions, 'add_reagent') ? () => setShowAddModal(true) : undefined}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -161,7 +171,13 @@ export default function DashboardPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredReagents.map((reagent) => (
-              <ReagentCard key={reagent.id} reagent={reagent} onUpdate={loadReagents} userEmail={userEmail} />
+              <ReagentCard 
+                key={reagent.id} 
+                reagent={reagent} 
+                onUpdate={loadReagents} 
+                userEmail={userEmail}
+                userPermissions={userPermissions}
+              />
             ))}
           </div>
         )}
@@ -174,6 +190,7 @@ export default function DashboardPage() {
             loadReagents()
             setShowAddModal(false)
           }}
+          userPermissions={userPermissions}
         />
       )}
     </div>

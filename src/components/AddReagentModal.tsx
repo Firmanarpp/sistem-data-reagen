@@ -8,9 +8,10 @@ import { X, Plus } from 'lucide-react'
 interface AddReagentModalProps {
   onClose: () => void
   onSuccess: () => void
+  userPermissions: string[]
 }
 
-export default function AddReagentModal({ onClose, onSuccess }: AddReagentModalProps) {
+export default function AddReagentModal({ onClose, onSuccess, userPermissions }: AddReagentModalProps) {
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
@@ -29,10 +30,11 @@ export default function AddReagentModal({ onClose, onSuccess }: AddReagentModalP
     setLoading(true)
 
     try {
-      // Check if user is admin
+      // Check permission
       const { data: { user } } = await supabase.auth.getUser()
-      if (!isAdmin(user?.email)) {
+      if (!(isAdmin(user?.email) || userPermissions.includes('add_reagent'))) {
         alert('Anda tidak memiliki izin untuk menambahkan reagen.')
+        setLoading(false)
         return
       }
 

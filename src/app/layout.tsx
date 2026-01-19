@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import AuthGuard from "@/components/AuthGuard";
+import { PermissionProvider } from "@/components/PermissionGuard";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -24,7 +25,9 @@ export default function RootLayout({
         className={`${inter.variable} antialiased bg-gray-50`}
       >
         <AuthGuard>
-          {children}
+          <PermissionProvider>
+            {children}
+          </PermissionProvider>
         </AuthGuard>
       </body>
     </html>
