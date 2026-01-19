@@ -77,14 +77,11 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserModalP
 
   return (
     <>
-      {/* Toast Notification */}
+      {/* Toast Notification pojok kanan bawah */}
       {showToast && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[9999] bg-gradient-to-r from-blue-600 to-indigo-500 text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-3 animate-fade-in">
-          <span className="text-2xl">🎉</span>
-          <div>
-            <div className="font-bold text-lg">User berhasil dibuat!</div>
-            <div className="text-sm opacity-90">{toastMsg}</div>
-          </div>
+        <div className="fixed bottom-6 right-6 z-[9999] bg-blue-600 text-white px-5 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-fade-in">
+          <UserPlus className="w-5 h-5" />
+          <span className="font-semibold">User baru berhasil dibuat!</span>
         </div>
       )}
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
