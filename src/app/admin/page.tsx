@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import { supabase, fetchProfiles, updateProfilePermissions, type Profile } from '@/lib/supabase'
 import { isAdmin, PERMISSION_LABELS, type Permission } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { Users, Shield, ArrowLeft, Save, Check, UserPlus } from 'lucide-react'
+import { Dialog, Transition } from '@headlessui/react'
 import Navbar from '@/components/Navbar'
 import CreateUserModal from '@/components/CreateUserModal'
 
@@ -16,6 +17,11 @@ export default function AdminPage() {
   const [saving, setSaving] = useState<string | null>(null)
   const [editingPermissions, setEditingPermissions] = useState<Record<string, string[]>>({})
   const [showCreateModal, setShowCreateModal] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmTitle, setConfirmTitle] = useState('')
+  const [confirmMessage, setConfirmMessage] = useState('')
+  const [confirmAction, setConfirmAction] = useState<'make'|'revoke'|'delete'|null>(null)
+  const [confirmTarget, setConfirmTarget] = useState<{id: string, email?: string} | null>(null)
 
   useEffect(() => {
     checkAdminAccess()
@@ -85,6 +91,85 @@ export default function AdminPage() {
       alert(`Gagal menyimpan permission: ${errorMsg}`)
       setSaving(null)
     }
+  }
+
+  async function makeSuperAdmin(userId: string) {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ is_super_admin: true, permissions: allPermissions })
+        .eq('id', userId)
+        .select()
+        .single()
+
+      if (error) throw error
+      loadProfiles()
+    } catch (err) {
+      console.error('Error making super admin:', err)
+      alert('Gagal menjadikan Super Admin')
+    }
+  }
+
+  async function revokeSuperAdmin(userId: string) {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ is_super_admin: false })
+        .eq('id', userId)
+        .select()
+        .single()
+
+      if (error) throw error
+      loadProfiles()
+    } catch (err) {
+      console.error('Error revoking super admin:', err)
+      alert('Gagal mencabut Super Admin')
+    }
+  }
+
+  async function deleteUserAccount(userId: string, email?: string) {
+    try {
+      const res = await fetch('/api/admin/delete-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId })
+      })
+      const json = await res.json()
+      if (!res.ok) {
+        console.error('Delete API error', json)
+        alert('Gagal menghapus user: ' + (json.error || res.statusText))
+        return
+      }
+      loadProfiles()
+    } catch (err) {
+      console.error('Error calling delete API:', err)
+      alert('Gagal menghapus user')
+    }
+  }
+
+  function showConfirm(action: 'make'|'revoke'|'delete', id: string, email?: string) {
+    if (action === 'make') {
+      setConfirmTitle('Jadikan Super Admin?')
+      setConfirmMessage(`Jadikan akun ${email ?? ''} Super Admin?`)
+    } else if (action === 'revoke') {
+      setConfirmTitle('Cabut Super Admin?')
+      setConfirmMessage(`Cabut status Super Admin dari akun ${email ?? ''}?`)
+    } else {
+      setConfirmTitle('Hapus User?')
+      setConfirmMessage(`Hapus akun ${email ?? ''}? Ini akan menghapus akun dari authentication dan profil.`)
+    }
+    setConfirmAction(action)
+    setConfirmTarget({ id, email })
+    setConfirmOpen(true)
+  }
+
+  async function handleConfirm() {
+    if (!confirmAction || !confirmTarget) return setConfirmOpen(false)
+    const { id } = confirmTarget
+    setConfirmOpen(false)
+    if (confirmAction === 'make') return makeSuperAdmin(id)
+    if (confirmAction === 'revoke') return revokeSuperAdmin(id)
+    if (confirmAction === 'delete') return deleteUserAccount(id, confirmTarget.email)
   }
 
   const allPermissions: Permission[] = [
@@ -181,7 +266,7 @@ export default function AdminPage() {
         {/* User List */}
         <div className="space-y-4">
           {profiles.map((profile) => {
-            const isSuperAdmin = isAdmin(profile.email)
+            const isSuperAdmin = isAdmin(profile)
             const currentPermissions = editingPermissions[profile.id] || []
             const hasChanges = JSON.stringify(currentPermissions.sort()) !== JSON.stringify((profile.permissions || []).sort())
             const isSaving = saving === profile.id
@@ -205,9 +290,7 @@ export default function AdminPage() {
                           )}
                         </h3>
                         <p className="text-gray-600 text-sm">{profile.email}</p>
-                        <p className="text-gray-400 text-xs mt-1">
-                          ID: {profile.username || profile.id.slice(0, 8)}
-                        </p>
+                        <p className="text-gray-400 text-xs mt-1">ID: {profile.username || profile.id.slice(0, 8)}</p>
                       </div>
                     </div>
 
@@ -235,9 +318,7 @@ export default function AdminPage() {
                   {/* Permissions */}
                   {isSuperAdmin ? (
                     <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                      <p className="text-yellow-800 text-sm font-medium">
-                        🔐 Super Admin memiliki akses penuh ke semua fitur
-                      </p>
+                      <p className="text-yellow-800 text-sm font-medium">🔐 Super Admin memiliki akses penuh ke semua fitur</p>
                     </div>
                   ) : (
                     <div>
@@ -248,29 +329,31 @@ export default function AdminPage() {
                           return (
                             <label
                               key={permission}
-                              className={`
-                                flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition
-                                ${hasPermission 
-                                  ? 'border-blue-600 bg-blue-50' 
-                                  : 'border-gray-200 hover:border-gray-300'
-                                }
-                              `}
+                              className={`flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition ${hasPermission ? 'border-blue-600 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
                             >
-                              <input
-                                type="checkbox"
-                                checked={hasPermission}
-                                onChange={() => togglePermission(profile.id, permission)}
-                                className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
-                              />
-                              <span className={`text-sm font-medium ${hasPermission ? 'text-blue-900' : 'text-gray-700'}`}>
-                                {PERMISSION_LABELS[permission as Permission]}
-                              </span>
+                              <input type="checkbox" checked={hasPermission} onChange={() => togglePermission(profile.id, permission)} className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500" />
+                              <span className={`text-sm font-medium ${hasPermission ? 'text-blue-900' : 'text-gray-700'}`}>{PERMISSION_LABELS[permission as Permission]}</span>
                             </label>
                           )
                         })}
                       </div>
                     </div>
                   )}
+                </div>
+
+                <div className="p-4 border-t">
+                  {/* Super admin actions */}
+                      {!isSuperAdmin && (
+                        <button onClick={() => showConfirm('make', profile.id, profile.email)} className="mr-2 bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-2 rounded-md">Jadikan Super Admin</button>
+                      )}
+                      {isSuperAdmin && profile.email !== userEmail && (
+                        <button onClick={() => showConfirm('revoke', profile.id, profile.email)} className="mr-2 bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded-md">Cabut Super Admin</button>
+                      )}
+
+                  {/* Delete user (prevent deleting super admin or current user) */}
+                      {profile.email !== userEmail && !isSuperAdmin && (
+                        <button onClick={() => showConfirm('delete', profile.id, profile.email)} className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-md">Hapus User</button>
+                      )}
                 </div>
               </div>
             )
@@ -295,6 +378,62 @@ export default function AdminPage() {
           }}
         />
       )}
+      {/* Confirm Modal (Headless UI) */}
+      <Transition appear show={confirmOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-50" onClose={() => setConfirmOpen(false)}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-200"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-150"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 overflow-y-auto">
+            <div className="flex min-h-full items-center justify-center p-4 text-center">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-200"
+                enterFrom="opacity-0 scale-95"
+                enterTo="opacity-100 scale-100"
+                leave="ease-in duration-150"
+                leaveFrom="opacity-100 scale-100"
+                leaveTo="opacity-0 scale-95"
+              >
+                <Dialog.Panel className="w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
+                  <Dialog.Title as="h3" className="text-lg font-semibold leading-6 text-gray-900">
+                    {confirmTitle}
+                  </Dialog.Title>
+                  <div className="mt-2">
+                    <p className="text-sm text-gray-600">{confirmMessage}</p>
+                  </div>
+
+                  <div className="mt-4 flex justify-end gap-3">
+                    <button
+                      type="button"
+                      className="px-4 py-2 rounded-md border"
+                      onClick={() => setConfirmOpen(false)}
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      className="px-4 py-2 rounded-md bg-red-600 text-white hover:bg-red-700"
+                      onClick={handleConfirm}
+                    >
+                      Konfirmasi
+                    </button>
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
     </div>
   )
 }

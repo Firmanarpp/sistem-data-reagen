@@ -19,64 +19,98 @@ export function getExpiryStatus(expiryDate: string | null): 'expired' | 'expirin
   return 'valid'
 }
 
-export function getStockLevel(stock: number, initialWeight?: number | null, unit?: string, type?: string | null): 'low' | 'high' {
-  // Jika tidak ada berat sediaan, gunakan logika lama
-  if (!initialWeight) {
-    if (stock < 50) return 'low'
-    return 'high'
+import { DEFAULT_LOW_STOCK_THRESHOLDS } from '@/lib/supabase'
+
+export function getStockLevel(
+  stock: number,
+  initialWeight?: number | null,
+  unit?: string,
+  type?: string | null,
+  thresholds?: { min: number; max: number }[]
+): 'low' | 'high' {
+  const groups = thresholds ?? DEFAULT_LOW_STOCK_THRESHOLDS.groups
+
+  // Coerce numeric inputs (Supabase may return numeric as string)
+  const stockNum = Number(stock)
+  const initialNum = initialWeight != null ? Number(initialWeight) : null
+
+  // Jika tidak ada berat sediaan, infer kelompok berdasarkan nilai `stock`
+  if (!initialNum) {
+    // cari kelompok pertama dimana stock <= group.max
+    for (let i = 0; i < groups.length; i++) {
+      const gmax = Number(groups[i]?.max ?? Infinity)
+      if (stockNum <= gmax) {
+        const gmin = Number(groups[i]?.min ?? 0)
+        return stockNum < gmin ? 'low' : 'high'
+      }
+    }
+    // jika tidak masuk kelompok manapun, gunakan kelompok terakhir
+    const last = groups[groups.length - 1]
+    return stockNum < Number(last.min) ? 'low' : 'high'
   }
 
-  // Normalisasi nilai berdasarkan satuan
-  let normalizedWeight = initialWeight
-  
-  // Untuk Padat (g/kg), konversi ke gram
-  if (unit === 'kg') {
-    normalizedWeight = initialWeight * 1000
-  }
-  // Untuk Cair (ml/L), konversi ke ml
-  else if (unit === 'L') {
-    normalizedWeight = initialWeight * 1000
-  }
-  // g dan ml tidak perlu konversi, sudah dalam satuan dasar
+  // Normalisasi nilai berdasarkan satuan (terima variasi: g, kg, mg, mL, L)
+  let normalizedWeight: number = Number(initialNum)
+  const u = (unit || '').toLowerCase().trim()
 
-  // Tentukan stok minimum berdasarkan 7 kelompok
-  let minStock = 2
-
-  if (normalizedWeight <= 10) {
-    // Kelompok 1: ≤ 10 (g atau ml) → Stok Minimum 2
-    minStock = 2
-  } else if (normalizedWeight <= 25) {
-    // Kelompok 2: 25 (g atau ml) → Stok Minimum 5
-    minStock = 5
-  } else if (normalizedWeight <= 50) {
-    // Kelompok 3: 50 (g atau ml) → Stok Minimum 8
-    minStock = 8
-  } else if (normalizedWeight <= 100) {
-    // Kelompok 4: 100 (g atau ml) → Stok Minimum 20
-    minStock = 20
-  } else if (normalizedWeight <= 250) {
-    // Kelompok 5: 250 (g atau ml) → Stok Minimum 40
-    minStock = 40
-  } else if (normalizedWeight <= 500) {
-    // Kelompok 6: 500 (g atau ml) → Stok Minimum 75
-    minStock = 75
+  if (u === 'kg' || u === 'kilogram' || u === 'kilograms') {
+    normalizedWeight = normalizedWeight * 1000
+  } else if (u === 'g' || u === 'gram' || u === 'grams') {
+    // already in grams
+    normalizedWeight = normalizedWeight
+  } else if (u === 'mg' || u === 'milligram' || u === 'milligrams') {
+    // milligram -> gram
+    normalizedWeight = normalizedWeight / 1000
+  } else if (u === 'l' || u === 'liter' || u === 'litre' || u === 'liters' || u === 'litres') {
+    // liters -> milliliter (thresholds use base unit consistent with grams/mL)
+    normalizedWeight = normalizedWeight * 1000
+  } else if (u === 'ml' || u === 'milliliter' || u === 'millilitre' || u === 'milliliters' || u === 'millilitres') {
+    // already in mL
+    normalizedWeight = normalizedWeight
   } else {
-    // Kelompok 7: 1000 (g atau ml) → Stok Minimum 150
-    minStock = 150
+    // unknown unit: keep numeric value as-is
+    normalizedWeight = Number(initialWeight)
   }
 
-  if (stock < minStock) return 'low'
-  return 'high'
+  // Tentukan kelompok berdasarkan berat menggunakan batas `max` dari setiap kelompok
+  let idx = groups.length - 1
+  for (let i = 0; i < groups.length; i++) {
+    const bound = groups[i]?.max ?? Infinity
+    if (normalizedWeight <= bound) {
+      idx = i
+      break
+    }
+  }
+
+  const minStock = Number(groups[idx]?.min ?? groups[0].min)
+
+  return stockNum < minStock ? 'low' : 'high'
 }
 
 export function cn(...classes: (string | boolean | undefined)[]): string {
   return classes.filter(Boolean).join(' ')
 }
 
-export function isAdmin(email: string | null | undefined): boolean {
+import type { Profile } from '@/lib/supabase'
+
+export function isAdmin(emailOrProfile: string | Profile | null | undefined): boolean {
   // Admin utama tetap hardcoded untuk keamanan
   const superAdminEmails = ['gmpsmg@gmail.com', 'projectfarmasi26@gmail.com']
-  return superAdminEmails.includes(email || '')
+
+  if (!emailOrProfile) return false
+
+  // Jika yang diberikan adalah string (email)
+  if (typeof emailOrProfile === 'string') {
+    return superAdminEmails.includes(emailOrProfile)
+  }
+
+  // Jika diberikan object profile, cek flag is_super_admin dulu, lalu email hardcode
+  try {
+    // @ts-ignore - beberapa profil mungkin tidak memiliki field ini, safe check
+    if ((emailOrProfile as any).is_super_admin) return true
+  } catch (e) {}
+
+  return superAdminEmails.includes((emailOrProfile as Profile).email || '')
 }
 
 export function hasPermission(permissions: string[] | null | undefined, requiredPermission: string): boolean {

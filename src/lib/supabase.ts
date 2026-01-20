@@ -188,3 +188,58 @@ export async function deleteProfileUser(id: string) {
   if (error) throw error;
   return data;
 }
+
+// App settings helpers (store JSON values in 'app_settings' table with columns: key, value)
+export async function getAppSetting(key: string): Promise<any | null> {
+  try {
+    const { data, error } = await supabase
+      .from('app_settings')
+      .select('value')
+      .eq('key', key)
+      .single();
+
+    if (error) {
+      // Table may not exist or key missing
+      console.warn('getAppSetting warning:', error.message || error);
+      return null;
+    }
+
+    if (!data || !data.value) return null;
+    return data.value;
+  } catch (err) {
+    console.error('Exception in getAppSetting:', err);
+    return null;
+  }
+}
+
+export async function upsertAppSetting(key: string, value: any) {
+  try {
+    const { data, error } = await supabase
+      .from('app_settings')
+      .upsert({ key, value }, { onConflict: 'key' })
+      .select();
+
+    if (error) {
+      console.error('upsertAppSetting error:', error);
+      throw error;
+    }
+    return data;
+  } catch (err) {
+    console.error('Exception in upsertAppSetting:', err);
+    throw err;
+  }
+}
+
+export const DEFAULT_LOW_STOCK_THRESHOLDS = {
+  groups: [
+    { min: 2, max: 4 },
+    { min: 5, max: 9 },
+    { min: 8, max: 19 },
+    { min: 20, max: 39 },
+    { min: 40, max: 74 },
+    { min: 75, max: 149 },
+    { min: 150, max: 1000 },
+    { min: 1001, max: 2500 },
+    { min: 2501, max: 4000 }
+  ]
+}

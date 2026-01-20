@@ -9,6 +9,7 @@ import FilterBar from '@/components/FilterBar'
 import AddReagentModal from '@/components/AddReagentModal'
 import Navbar from '@/components/Navbar'
 import { getExpiryStatus, getStockLevel, isAdmin, hasPermission } from '@/lib/utils'
+import { getAppSetting, DEFAULT_LOW_STOCK_THRESHOLDS } from '@/lib/supabase'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
@@ -23,12 +24,23 @@ export default function DashboardPage() {
   const [showAddModal, setShowAddModal] = useState(false)
   const [userEmail, setUserEmail] = useState('')
   const [userPermissions, setUserPermissions] = useState<string[]>([])
+  const [thresholds, setThresholds] = useState(DEFAULT_LOW_STOCK_THRESHOLDS.groups)
   const [sortBy, setSortBy] = useState<'name' | 'usage'>('usage')
 
   useEffect(() => {
     loadReagents()
     loadUser()
+    loadSettings()
   }, [])
+
+  async function loadSettings() {
+    try {
+      const value = await getAppSetting('low_stock_thresholds')
+      if (value && Array.isArray(value.groups)) setThresholds(value.groups)
+    } catch (err) {
+      console.error('Error loading settings:', err)
+    }
+  }
 
   async function loadUser() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -91,7 +103,7 @@ export default function DashboardPage() {
     }
 
     if (stockFilter) {
-      const level = getStockLevel(reagent.stock, reagent.initial_weight, reagent.unit, reagent.type)
+      const level = getStockLevel(reagent.stock, reagent.initial_weight, reagent.unit, reagent.type, thresholds)
       if (stockFilter !== level) return false
     }
 
@@ -101,7 +113,7 @@ export default function DashboardPage() {
   const totalReagents = reagents.length
   const expiredCount = reagents.filter(r => getExpiryStatus(r.expiry_date) === 'expired').length
   const expiringCount = reagents.filter(r => getExpiryStatus(r.expiry_date) === 'expiring').length
-  const lowStockCount = reagents.filter(r => getStockLevel(r.stock, r.initial_weight, r.unit, r.type) === 'low').length
+  const lowStockCount = reagents.filter(r => getStockLevel(r.stock, r.initial_weight, r.unit, r.type, thresholds) === 'low').length
 
   return (
     <div className="min-h-screen">
@@ -177,6 +189,9 @@ export default function DashboardPage() {
                 onUpdate={loadReagents} 
                 userEmail={userEmail}
                 userPermissions={userPermissions}
+                // pass thresholds so card shows low/high according to settings
+                // @ts-ignore -- allow extra prop
+                thresholds={thresholds}
               />
             ))}
           </div>

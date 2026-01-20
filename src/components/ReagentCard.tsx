@@ -12,9 +12,10 @@ interface ReagentCardProps {
   onUpdate: () => void
   userEmail: string
   userPermissions: string[]
+  thresholds?: { min: number; max: number }[]
 }
 
-export default function ReagentCard({ reagent, onUpdate, userEmail, userPermissions }: ReagentCardProps) {
+export default function ReagentCard({ reagent, onUpdate, userEmail, userPermissions, thresholds }: ReagentCardProps) {
   const [showStockModal, setShowStockModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -51,7 +52,7 @@ export default function ReagentCard({ reagent, onUpdate, userEmail, userPermissi
   }
   
   const expiryStatus = getExpiryStatus(reagent.expiry_date)
-  const stockLevel = getStockLevel(reagent.stock, reagent.initial_weight, reagent.unit, reagent.type)
+  const stockLevel = getStockLevel(reagent.stock, reagent.initial_weight, reagent.unit, reagent.type, thresholds)
 
   const expiryBadgeClass = {
     expired: 'bg-red-100 text-red-800 border-red-200',

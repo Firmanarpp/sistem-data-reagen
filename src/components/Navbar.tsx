@@ -38,13 +38,9 @@ export default function Navbar({ userEmail, onLogout, onAddReagent }: NavbarProp
 
           {/* Desktop User Info */}
           <div className="hidden md:flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-lg">
-              <User className="h-4 w-4 text-gray-600" />
-              <div className="text-right">
-                <p className="text-xs text-gray-500">Logged in as</p>
-                <p className="text-sm font-medium text-gray-900">{userEmail}</p>
-              </div>
-            </div>
+            <Link href="/profile" className="flex items-center p-2 rounded-lg hover:bg-gray-100" title="Profil">
+              <User className="h-6 w-6 text-gray-700" />
+            </Link>
             <button
               onClick={onLogout}
               className="text-red-600 hover:text-red-700 p-2 rounded-lg hover:bg-red-50 transition-colors"
@@ -105,6 +101,20 @@ export default function Navbar({ userEmail, onLogout, onAddReagent }: NavbarProp
               <span>Admin</span>
             </Link>
           )}
+          {/* Profile moved to top-right icon */}
+          {isAdminUser && (
+            <Link
+              href="/settings"
+              className={`px-4 py-2 rounded-lg flex items-center gap-2 transition-colors text-sm font-medium ${
+                isActive('/settings')
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+              }`}
+            >
+              <Settings className="h-4 w-4" />
+              <span>Settings</span>
+            </Link>
+          )}
           {onAddReagent && (
             <button
               onClick={onAddReagent}
@@ -162,6 +172,7 @@ export default function Navbar({ userEmail, onLogout, onAddReagent }: NavbarProp
                 <History className="h-5 w-5" />
                 <span>Riwayat</span>
               </Link>
+                {/* Profile accessible via top-right icon on desktop; keep mobile user block above */}
               {isAdminUser && (
                 <Link
                   href="/admin"
@@ -174,6 +185,20 @@ export default function Navbar({ userEmail, onLogout, onAddReagent }: NavbarProp
                 >
                   <Settings className="h-5 w-5" />
                   <span>Admin</span>
+                </Link>
+              )}
+              {isAdminUser && (
+                <Link
+                  href="/settings"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`px-3 py-2.5 rounded-lg flex items-center gap-3 transition-colors font-medium ${
+                    isActive('/settings')
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'
+                  }`}
+                >
+                  <Settings className="h-5 w-5" />
+                  <span>Settings</span>
                 </Link>
               )}
               {onAddReagent && (
