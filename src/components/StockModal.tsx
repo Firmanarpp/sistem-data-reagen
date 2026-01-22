@@ -1,3 +1,5 @@
+
+// Modal untuk transaksi stok masuk/keluar reagen
 'use client'
 
 import { useState } from 'react'
@@ -12,12 +14,14 @@ interface StockModalProps {
   userPermissions: string[]
 }
 
+// Komponen modal transaksi stok reagen, hanya untuk admin/berizin
 export default function StockModal({ reagent, onClose, onSuccess, userPermissions }: StockModalProps) {
   const [loading, setLoading] = useState(false)
   const [transactionType, setTransactionType] = useState<'in' | 'out'>('out')
   const [amount, setAmount] = useState('')
   const [notes, setNotes] = useState('')
 
+  // Mengirim notifikasi email setelah transaksi stok
   async function sendEmailNotification(userEmail: string, details: any) {
     try {
       // Call Supabase Edge Function for email
@@ -44,6 +48,7 @@ export default function StockModal({ reagent, onClose, onSuccess, userPermission
     }
   }
 
+  // Submit transaksi stok ke database dan catat history
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)

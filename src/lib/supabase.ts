@@ -1,5 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
+// Inisialisasi Supabase client dan tipe data utama aplikasi
+import { createClient } from '@supabase/supabase-js'
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
 
@@ -51,8 +54,9 @@ export type Transaction = {
 }
 
 // User management functions for admin page (using profiles table)
+// Mengambil seluruh profile user dari database
 export async function fetchProfiles() {
-  try {
+    try {
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -78,6 +82,7 @@ export async function fetchProfiles() {
   }
 }
 
+// Menambah user baru ke Supabase Auth dan tabel profiles
 export async function addProfileUser(email: string, password: string, username: string, full_name: string, permissions: string[]) {
   // Step 1: Create user in Supabase Auth
   const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -118,6 +123,7 @@ export async function addProfileUser(email: string, password: string, username: 
   return data;
 }
 
+// Update permission user di tabel profiles
 export async function updateProfilePermissions(id: string, permissions: string[]) {
   const { data, error } = await supabase
     .from('profiles')
@@ -132,6 +138,7 @@ export async function updateProfilePermissions(id: string, permissions: string[]
   return data;
 }
 
+// Mengambil profile user berdasarkan userId
 export async function getUserProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
@@ -151,6 +158,7 @@ export async function getUserProfile(userId: string): Promise<Profile | null> {
   return data;
 }
 
+// Memastikan profile user ada, jika belum maka dibuat otomatis
 export async function ensureUserProfile(userId: string, email: string): Promise<Profile | null> {
   // Coba get profile dulu
   let profile = await getUserProfile(userId);
@@ -182,6 +190,7 @@ export async function ensureUserProfile(userId: string, email: string): Promise<
   return profile;
 }
 
+// Menghapus profile user dari tabel profiles
 export async function deleteProfileUser(id: string) {
   // Delete from profiles (auth.users deletion should be handled separately)
   const { data, error } = await supabase.from('profiles').delete().eq('id', id);
@@ -190,6 +199,7 @@ export async function deleteProfileUser(id: string) {
 }
 
 // App settings helpers (store JSON values in 'app_settings' table with columns: key, value)
+// Mengambil setting aplikasi dari tabel app_settings
 export async function getAppSetting(key: string): Promise<any | null> {
   try {
     const { data, error } = await supabase
@@ -212,6 +222,7 @@ export async function getAppSetting(key: string): Promise<any | null> {
   }
 }
 
+// Menambah atau update setting aplikasi di tabel app_settings
 export async function upsertAppSetting(key: string, value: any) {
   try {
     const { data, error } = await supabase

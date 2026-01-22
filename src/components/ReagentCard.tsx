@@ -1,3 +1,5 @@
+
+// Komponen kartu untuk menampilkan detail reagen di dashboard
 'use client'
 
 import { useState } from 'react'
@@ -15,6 +17,7 @@ interface ReagentCardProps {
   thresholds?: { min: number; max: number }[]
 }
 
+// Komponen utama kartu reagen, menampilkan info, tombol edit/hapus, dan kelola stok
 export default function ReagentCard({ reagent, onUpdate, userEmail, userPermissions, thresholds }: ReagentCardProps) {
   const [showStockModal, setShowStockModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
@@ -23,6 +26,7 @@ export default function ReagentCard({ reagent, onUpdate, userEmail, userPermissi
   const canDelete = isAdmin(userEmail) || userPermissions.includes('delete_reagent')
   const canManageStock = isAdmin(userEmail) || userPermissions.includes('manage_stock')
 
+  // Fungsi untuk menghapus reagen (hanya admin/berizin)
   async function handleDelete() {
     if (!confirm(`Apakah Anda yakin ingin menghapus reagen "${reagent.name}"?`)) return
     

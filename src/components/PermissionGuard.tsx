@@ -1,7 +1,9 @@
+
+// Komponen context dan guard untuk permission user (RBAC)
 'use client'
 
 import { useState, useEffect, createContext, useContext } from 'react'
-import { supabase, ensureUserProfile, type Profile } from '@/lib/supabase'
+import { supabase, ensureUserProfile, type Profile } from '../lib/supabase'
 import { isAdmin, hasPermission as checkPermission, type Permission } from '@/lib/utils'
 
 interface PermissionContextType {
@@ -18,6 +20,7 @@ const PermissionContext = createContext<PermissionContextType>({
   isAdmin: false,
 })
 
+// Provider context permission, mengambil profile user dan status admin
 export function PermissionProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -27,6 +30,7 @@ export function PermissionProvider({ children }: { children: React.ReactNode }) 
     loadUserProfile()
   }, [])
 
+  // Mengambil profile user dari Supabase
   async function loadUserProfile() {
     try {
       const { data: { user } } = await supabase.auth.getUser()
@@ -54,6 +58,7 @@ export function PermissionProvider({ children }: { children: React.ReactNode }) 
     }
   }
 
+  // Mengecek apakah user punya permission tertentu
   const hasPermission = (permission: Permission): boolean => {
     // Super admin has all permissions
     if (userIsAdmin) return true
@@ -69,11 +74,13 @@ export function PermissionProvider({ children }: { children: React.ReactNode }) 
   )
 }
 
+// Hook untuk akses context permission
 export function usePermissions() {
   return useContext(PermissionContext)
 }
 
 // Component to conditionally render based on permission
+// Komponen guard untuk membatasi akses komponen berdasarkan permission
 export function PermissionGuard({ 
   permission, 
   children,

@@ -1,3 +1,5 @@
+
+// Komponen navigasi utama aplikasi, menampilkan menu dan info user
 'use client'
 
 import { useState } from 'react'
@@ -12,6 +14,7 @@ interface NavbarProps {
   onAddReagent?: () => void
 }
 
+// Komponen utama navbar, menampilkan menu navigasi dan tombol aksi
 export default function Navbar({ userEmail, onLogout, onAddReagent }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const pathname = usePathname()

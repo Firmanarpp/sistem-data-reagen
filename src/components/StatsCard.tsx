@@ -1,3 +1,4 @@
+// Komponen kartu statistik untuk dashboard (total, stok rendah, kadaluarsa, dll)
 import { ReactNode } from 'react'
 
 interface StatsCardProps {
@@ -14,6 +15,7 @@ const colorClasses = {
   yellow: 'bg-yellow-50 text-yellow-600',
 }
 
+// Komponen utama kartu statistik
 export default function StatsCard({ title, value, icon, color }: StatsCardProps) {
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">

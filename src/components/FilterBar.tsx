@@ -1,3 +1,4 @@
+// Komponen filter bar untuk dashboard, filter berdasarkan tipe, status kadaluarsa, dan stok
 import { Filter, RotateCcw } from 'lucide-react'
 
 interface FilterBarProps {
@@ -10,6 +11,7 @@ interface FilterBarProps {
   onReset: () => void
 }
 
+// Komponen utama filter bar
 export default function FilterBar({
   typeFilter,
   expiryFilter,

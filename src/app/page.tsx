@@ -1,3 +1,5 @@
+
+// Halaman utama dashboard aplikasi PharmStock
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -9,10 +11,11 @@ import FilterBar from '@/components/FilterBar'
 import AddReagentModal from '@/components/AddReagentModal'
 import Navbar from '@/components/Navbar'
 import { getExpiryStatus, getStockLevel, isAdmin, hasPermission } from '@/lib/utils'
-import { getAppSetting, DEFAULT_LOW_STOCK_THRESHOLDS } from '@/lib/supabase'
+import { getAppSetting, DEFAULT_LOW_STOCK_THRESHOLDS } from '../lib/supabase'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
+// Komponen utama untuk dashboard, menampilkan statistik dan daftar reagen
 export default function DashboardPage() {
   const router = useRouter()
   const [reagents, setReagents] = useState<Reagent[]>([])
@@ -27,12 +30,14 @@ export default function DashboardPage() {
   const [thresholds, setThresholds] = useState(DEFAULT_LOW_STOCK_THRESHOLDS.groups)
   const [sortBy, setSortBy] = useState<'name' | 'usage'>('usage')
 
+  // Load data reagen, user, dan setting saat komponen mount
   useEffect(() => {
     loadReagents()
     loadUser()
     loadSettings()
   }, [])
 
+  // Mengambil setting aplikasi dari database (misal: threshold stok rendah)
   async function loadSettings() {
     try {
       const value = await getAppSetting('low_stock_thresholds')
@@ -42,6 +47,7 @@ export default function DashboardPage() {
     }
   }
 
+  // Mengambil data user dan permission dari Supabase
   async function loadUser() {
     const { data: { user } } = await supabase.auth.getUser()
     setUserEmail(user?.email || '')
@@ -56,11 +62,13 @@ export default function DashboardPage() {
     }
   }
 
+  // Logout user dan redirect ke halaman login
   async function handleLogout() {
     await supabase.auth.signOut()
     router.push('/login')
   }
 
+  // Mengambil daftar reagen dari database dan mengurutkan sesuai pilihan
   async function loadReagents() {
     try {
       const { data, error } = await supabase
@@ -85,6 +93,7 @@ export default function DashboardPage() {
     }
   }
 
+  // Filter reagen berdasarkan pencarian dan filter yang dipilih
   const filteredReagents = reagents.filter(reagent => {
     if (searchQuery) {
       const query = searchQuery.toLowerCase()
@@ -110,6 +119,7 @@ export default function DashboardPage() {
     return true
   })
 
+  // Statistik jumlah reagen, kadaluarsa, akan kadaluarsa, dan stok rendah
   const totalReagents = reagents.length
   const expiredCount = reagents.filter(r => getExpiryStatus(r.expiry_date) === 'expired').length
   const expiringCount = reagents.filter(r => getExpiryStatus(r.expiry_date) === 'expiring').length

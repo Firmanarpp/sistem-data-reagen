@@ -1,9 +1,12 @@
+
+// Komponen guard untuk melindungi route, redirect jika belum login
 'use client'
 
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 
+// Komponen utama AuthGuard, membungkus halaman yang butuh autentikasi
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -27,6 +30,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     }
   }, [router, pathname])
 
+  // Mengecek status autentikasi user
   async function checkAuth() {
     setLoading(true)
     try {

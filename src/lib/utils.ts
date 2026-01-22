@@ -1,3 +1,5 @@
+// Kumpulan fungsi utilitas untuk format tanggal, status kadaluarsa, stok, dan permission
+// Format tanggal ke format Indonesia
 export function formatDate(date: string | null): string {
   if (!date) return 'N/A'
   return new Date(date).toLocaleDateString('id-ID', {
@@ -7,6 +9,7 @@ export function formatDate(date: string | null): string {
   })
 }
 
+// Cek status kadaluarsa reagen
 export function getExpiryStatus(expiryDate: string | null): 'expired' | 'expiring' | 'valid' | 'none' {
   if (!expiryDate) return 'none'
   
@@ -19,8 +22,9 @@ export function getExpiryStatus(expiryDate: string | null): 'expired' | 'expirin
   return 'valid'
 }
 
-import { DEFAULT_LOW_STOCK_THRESHOLDS } from '@/lib/supabase'
+import { DEFAULT_LOW_STOCK_THRESHOLDS } from './supabase'
 
+// Tentukan level stok berdasarkan berat sediaan dan threshold
 export function getStockLevel(
   stock: number,
   initialWeight?: number | null,
@@ -87,12 +91,14 @@ export function getStockLevel(
   return stockNum < minStock ? 'low' : 'high'
 }
 
+// Utility untuk menggabungkan className
 export function cn(...classes: (string | boolean | undefined)[]): string {
   return classes.filter(Boolean).join(' ')
 }
 
 import type { Profile } from '@/lib/supabase'
 
+// Cek apakah user adalah admin utama
 export function isAdmin(emailOrProfile: string | Profile | null | undefined): boolean {
   // Admin utama tetap hardcoded untuk keamanan
   const superAdminEmails = ['gmpsmg@gmail.com', 'projectfarmasi26@gmail.com']
@@ -113,6 +119,7 @@ export function isAdmin(emailOrProfile: string | Profile | null | undefined): bo
   return superAdminEmails.includes((emailOrProfile as Profile).email || '')
 }
 
+// Cek apakah user punya permission tertentu
 export function hasPermission(permissions: string[] | null | undefined, requiredPermission: string): boolean {
   return permissions?.includes(requiredPermission) || false
 }

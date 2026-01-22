@@ -1,3 +1,5 @@
+
+// Modal untuk mengedit data reagen (admin/berizin)
 'use client'
 
 import { useState } from 'react'
@@ -12,6 +14,7 @@ interface EditReagentModalProps {
   userPermissions: string[]
 }
 
+// Komponen modal form edit reagen, hanya untuk admin/berizin
 export default function EditReagentModal({ reagent, onClose, onSuccess, userPermissions }: EditReagentModalProps) {
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
@@ -26,6 +29,7 @@ export default function EditReagentModal({ reagent, onClose, onSuccess, userPerm
     arrival_date: reagent.arrival_date || ''
   })
 
+  // Submit form edit reagen ke database
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)

@@ -1,3 +1,5 @@
+
+// Modal untuk menambah reagen baru ke database
 'use client'
 
 import { useState, useEffect } from 'react'
@@ -11,6 +13,7 @@ interface AddReagentModalProps {
   userPermissions: string[]
 }
 
+// Komponen modal form tambah reagen, hanya untuk admin/berizin
 export default function AddReagentModal({ onClose, onSuccess, userPermissions }: AddReagentModalProps) {
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
@@ -25,6 +28,7 @@ export default function AddReagentModal({ onClose, onSuccess, userPermissions }:
     arrival_date: ''
   })
 
+  // Submit form tambah reagen ke database
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)

@@ -10,7 +10,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-Latest-3ECF8E?style=for-the-badge&logo=supabase)](https://supabase.com/)
 
-**Aplikasi web modern untuk mengelola inventori reagen laboratorium dengan sistem tracking stok real-time, notifikasi kadaluarsa otomatis, dan riwayat transaksi lengkap.**
+**Aplikasi web modern untuk mengelola inventori reagen laboratorium dengan sistem tracking stok real-time, notifikasi kadaluarsa otomatis, riwayat transaksi lengkap, dan kontrol akses berbasis role.**
 
 [Demo](#demo) • [Fitur](#-fitur-utama) • [Instalasi](#-instalasi--setup) • [Dokumentasi](#-dokumentasi-teknis) • [Kontribusi](#-kontribusi)
 
@@ -59,6 +59,13 @@
 
 ### 1. 🏠 Dashboard Interaktif
 
+Dashboard menampilkan statistik reagen, pencarian, filter, dan daftar reagen dengan fitur:
+- Statistik total reagen, stok menipis, kadaluarsa, akan kadaluarsa
+- Pencarian nama, brand, batch number
+- Filter tipe, status kadaluarsa, level stok
+- Sortir berdasarkan nama atau pemakaian tertinggi
+- Komponen: `ReagentCard`, `StatsCard`, `FilterBar`, `Navbar`
+
 <details>
 <summary><strong>Lihat Detail Fitur</strong></summary>
 
@@ -86,6 +93,12 @@ Dashboard utama menampilkan overview lengkap kondisi inventori:
 </details>
 
 ### 2. 📦 Manajemen Stok
+
+Transaksi stok masuk/keluar dengan modal interaktif:
+- Validasi stok tidak boleh minus
+- Catatan transaksi dan notifikasi email otomatis
+- Riwayat transaksi tercatat di tabel `transactions`
+- Komponen: `StockModal`, `EditReagentModal`, `AddReagentModal`
 
 <details>
 <summary><strong>Lihat Detail Fitur</strong></summary>
@@ -118,6 +131,10 @@ Dashboard utama menampilkan overview lengkap kondisi inventori:
 </details>
 
 ### 3. 🚨 Sistem Peringatan Otomatis
+
+Peringatan visual untuk reagen kadaluarsa dan stok rendah:
+- Badge warna pada kartu reagen
+- Algoritma stok minimum dinamis berdasarkan berat sediaan
 
 <details>
 <summary><strong>Lihat Detail Fitur</strong></summary>
@@ -156,6 +173,10 @@ if (unit === 'L')  normalizedWeight = initialWeight * 1000
 </details>
 
 ### 4. 📜 Riwayat Transaksi
+
+Semua transaksi tercatat dan dapat difilter:
+- Filter tanggal, nama, batch, brand
+- Soft delete: history tetap terjaga meski reagen dihapus
 
 <details>
 <summary><strong>Lihat Detail Fitur</strong></summary>
@@ -197,6 +218,10 @@ Ketika reagen dihapus:
 
 ### 5. 🔐 Autentikasi & Otorisasi
 
+Sistem login, register, dan kontrol akses berbasis role:
+- Komponen `AuthGuard` dan `PermissionGuard`
+- Admin dapat menambah, edit, hapus user dan reagen
+
 <details>
 <summary><strong>Lihat Detail Fitur</strong></summary>
 
@@ -234,6 +259,8 @@ const adminEmails = ['gmpsmg@gmail.com', 'projectfarmasi26@gmail.com']
 </details>
 
 ### 6. ✏️ CRUD Reagen (Admin Only)
+
+Admin dapat menambah, edit, dan hapus reagen melalui modal interaktif. Semua perubahan terjaga di history.
 
 <details>
 <summary><strong>Lihat Detail Fitur</strong></summary>
@@ -483,7 +510,7 @@ daftar-reagen/
 │
 ├── 📂 src/
 │   ├── 📂 app/                      # Next.js App Router
-│   │   ├── 📄 page.tsx              # Dashboard utama (/)
+│   │   ├── 📄 page.tsx              # Dashboard utama (/) - sudah diberi komentar natural
 │   │   ├── 📄 layout.tsx            # Root layout dengan AuthGuard
 │   │   ├── 📄 globals.css           # Global styles & Tailwind imports
 │   │   │
@@ -496,7 +523,7 @@ daftar-reagen/
 │   │   └── 📂 register/
 │   │       └── 📄 page.tsx          # Halaman registrasi
 │   │
-│   ├── 📂 components/               # React Components
+│   ├── 📂 components/               # React Components (semua sudah diberi komentar natural)
 │   │   ├── 📄 AddReagentModal.tsx   # Modal form tambah reagen
 │   │   ├── 📄 EditReagentModal.tsx  # Modal form edit reagen
 │   │   ├── 📄 StockModal.tsx        # Modal transaksi stok
@@ -505,7 +532,7 @@ daftar-reagen/
 │   │   ├── 📄 FilterBar.tsx         # Komponen filter dropdown
 │   │   └── 📄 AuthGuard.tsx         # HOC untuk protected routes
 │   │
-│   └── 📂 lib/                      # Utilities & Configuration
+│   └── 📂 lib/                      # Utilities & Configuration (sudah diberi komentar natural)
 │       ├── 📄 supabase.ts           # Supabase client & type definitions
 │       └── 📄 utils.ts              # Helper functions (formatDate, etc.)
 │
@@ -573,20 +600,20 @@ export type Transaction = {
 ```typescript
 // lib/utils.ts
 
-// Format tanggal ke format Indonesia
+// Format tanggal ke format Indonesia (lihat src/lib/utils.ts)
 formatDate(date: string | null): string
 // Output: "14 Jan 2026"
 
-// Cek status kadaluarsa
+// Cek status kadaluarsa (lihat src/lib/utils.ts)
 getExpiryStatus(expiryDate: string | null): 'expired' | 'expiring' | 'valid' | 'none'
 
-// Tentukan level stok berdasarkan berat sediaan
+// Tentukan level stok berdasarkan berat sediaan (lihat src/lib/utils.ts)
 getStockLevel(stock: number, initialWeight?: number | null, unit?: string, type?: string | null): 'low' | 'high'
 
-// Cek apakah user adalah admin
+// Cek apakah user adalah admin (lihat src/lib/utils.ts)
 isAdmin(email: string | null | undefined): boolean
 
-// Utility untuk class names
+// Utility untuk class names (lihat src/lib/utils.ts)
 cn(...classes: (string | boolean | undefined)[]): string
 ```
 

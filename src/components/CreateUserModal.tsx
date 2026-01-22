@@ -1,7 +1,9 @@
+
+// Modal untuk membuat user baru (admin)
 'use client'
 
 import { useState } from 'react'
-import { addProfileUser } from '@/lib/supabase'
+import { addProfileUser } from '../lib/supabase'
 import { useEffect } from 'react'
 import { X, UserPlus, Eye, EyeOff } from 'lucide-react'
 import { PERMISSION_LABELS, type Permission } from '@/lib/utils'
@@ -12,6 +14,7 @@ interface CreateUserModalProps {
 }
 
 
+// Komponen modal form pembuatan user baru, hanya untuk admin
 export default function CreateUserModal({ onClose, onSuccess }: CreateUserModalProps) {
   // Toast state
   const [showToast, setShowToast] = useState(false)
@@ -35,6 +38,7 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserModalP
     'view_history',
   ]
 
+  // Toggle permission pada form user baru
   function togglePermission(permission: string) {
     setFormData(prev => ({
       ...prev,
@@ -44,6 +48,7 @@ export default function CreateUserModal({ onClose, onSuccess }: CreateUserModalP
     }))
   }
 
+  // Submit form pembuatan user baru ke database
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     
