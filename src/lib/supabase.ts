@@ -1,5 +1,3 @@
-import { createClient } from '@supabase/supabase-js'
-
 // Inisialisasi Supabase client dan tipe data utama aplikasi
 import { createClient } from '@supabase/supabase-js'
 
